@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="warchest-version" content="15">
+<meta name="warchest-version" content="16">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goose's War Chest</title>
@@ -82,7 +82,7 @@ select{font:inherit;color:var(--text);background:#1c2d47;border:1px solid #3d547
   </svg>
   <div class="grow">
     <h1>Goose's War Chest</h1>
-    <div class="sub">GrazingGoose · Ironman PvM supply dashboard</div>
+    <div class="sub">GrazingGoose · Ironman PvM supply dashboard · <span id="ver"></span></div>
   </div>
   <button id="reset" title="Throw away counts you typed and use the bank export">Reset to bank export</button>
 </header>
@@ -716,6 +716,7 @@ if(host){
     if(m.type==="status")say(m.text);
   });
 }
+$("ver").textContent="v"+document.querySelector('meta[name="warchest-version"]').content;
 render();
 if(host)host.postMessage("ready");
 </script>
