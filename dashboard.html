@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="warchest-version" content="20">
+<meta name="warchest-version" content="21">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goose's War Chest</title>
@@ -44,7 +44,7 @@ nav button[aria-current=page]{border-color:var(--ok);box-shadow:0 0 0 1px var(--
 .setting .btn,.setting button{min-width:220px;text-align:center}
 .host{display:none}
 #switch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-#switch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1405;font-weight:600}
+#gear[aria-pressed=true],#switch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1405;font-weight:600}
 [hidden]{display:none!important}
 .goal{display:grid;grid-template-columns:auto 1fr 320px;gap:14px;align-items:center;padding:12px 16px;margin-bottom:10px}
 .goal input{width:20px;height:20px}
@@ -85,6 +85,7 @@ select{font:inherit;color:var(--text);background:#1c2d47;border:1px solid #3d547
     <div class="sub">GrazingGoose · Ironman PvM supply dashboard · <span id="ver"></span></div>
   </div>
   <button id="reset" title="Throw away counts you typed and use the bank export">Reset to bank export</button>
+  <button id="gear" data-view="settings">⚙️ Settings</button>
 </header>
 <div id="msg" role="status"></div>
 <div id="supplies">
@@ -96,15 +97,17 @@ select{font:inherit;color:var(--text);background:#1c2d47;border:1px solid #3d547
 <nav id="tabs"></nav>
 <main>
   <div id="page"></div>
+</main>
+</div>
   <div id="settings" hidden>
-    <h2>Settings</h2>
+  <div class="panel boss" style="margin-top:14px">
+    <h2 style="margin-top:0">Settings</h2>
     <div class="setting host"><button data-cmd="linkBank">Link bank.json</button><span class="sub">Pick it once. Bank, inventory, worn gear, levels and seeds then refresh by themselves.</span></div>
     <div class="setting host"><button data-cmd="checkUpdate">Check for updates</button><span class="sub">Looks for a newer version of this screen.</span></div>
     <div class="setting host"><button data-cmd="loadUpdate">Install update file</button><span class="sub">Use a dashboard.html that Claude sent you.</span></div>
     <div class="setting host"><button data-cmd="setUpdateUrl">Update source</button><span class="sub">Paste the GitHub address here for automatic updates.</span></div>
     <div class="setting"><label><input type="checkbox" id="carried"> Count what's in my inventory and worn gear too</label></div>
   </div>
-</main>
 </div>
 <div id="goals" hidden>
   <div class="panel update" style="margin-top:14px">
@@ -587,10 +590,10 @@ function renderUnlocks(){
   list.append(box);
 }
 function showView(){
-  const view=["goals","bosses","farm","brew","herbs","slayer","unlocks"].includes(S.view)?S.view:"supplies";
-  for(const id of ["supplies","goals","bosses","farm","brew","herbs","slayer","unlocks"])$(id).hidden=id!==view;
+  const view=["goals","bosses","farm","brew","herbs","slayer","unlocks","settings"].includes(S.view)?S.view:"supplies";
+  for(const id of ["supplies","goals","bosses","farm","brew","herbs","slayer","unlocks","settings"])$(id).hidden=id!==view;
   $("reset").hidden=view!=="supplies";
-  for(const b of document.querySelectorAll("#switch button"))b.setAttribute("aria-pressed",b.dataset.view===view);
+  for(const b of document.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===view);
 }
 
 function go(key){S.tab=key;save();say("");render()}
@@ -598,7 +601,7 @@ function go(key){S.tab=key;save();say("");render()}
 function render(){
   const c=counts(),page=$("page"),nav=$("tabs"),groups=allGroups();
   const every=groups.flatMap(g=>g[2]),goals=every.filter(s=>info(s,c).target>0),short=goals.filter(s=>info(s,c).short);
-  const tabs=[["all","All"],...groups.map(g=>[g[0],g[1]]),["settings","Settings"]];
+  const tabs=[["all","All"],...groups.map(g=>[g[0],g[1]])];
   if(!tabs.some(t=>t[0]===S.tab))S.tab="all";
   nav.textContent=page.textContent="";
   for(const [key,label] of tabs){
@@ -615,11 +618,10 @@ function render(){
   tile("At target",goals.length-short.length);
   const need=tile(S.need?"Showing only these · click to clear":"Need restocking · click to show",short.length,"","button");
   need.id="need";need.setAttribute("aria-pressed",S.need);
-  need.onclick=()=>{S.need=!S.need;if(S.tab==="settings")S.tab="all";save();render()};
+  need.onclick=()=>{S.need=!S.need;save();render()};
   tile("Snapshot",S.files.bank?new Date(S.files.bank.at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"None yet","date");
 
-  $("settings").hidden=S.tab!=="settings";
-  if(S.tab!=="settings"){
+  {
     if(S.tab==="mine")addForm(page);
     let list=S.tab==="all"?every.filter(s=>s.custom||info(s,c).target>0):groups.find(g=>g[0]===S.tab)[2];
     if(S.need)list=list.filter(s=>info(s,c).short).sort((a,b)=>info(a,c).r-info(b,c).r);
@@ -693,7 +695,7 @@ drop.ondrop=async e=>{
   for(const f of e.dataTransfer.files){try{list.push(JSON.parse(await f.text()))}catch(x){list.push(null)}}
   take(list);
 };
-for(const b of document.querySelectorAll("#switch button"))b.onclick=()=>{S.view=b.dataset.view;save();say("");showView()};
+for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>{S.view=b.dataset.view;save();say("");showView()};
 $("goalAdd").onclick=()=>{
   const n=$("goalName").value.trim(),g=saved();
   if(n&&!g.custom.includes(n))g.custom.push(n);
