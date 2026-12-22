@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="warchest-version" content="21">
+<meta name="warchest-version" content="22">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goose's War Chest</title>
@@ -166,7 +166,7 @@ const item=(n,t=0,m)=>({n,t,m:m||[n]});
 const herb=(n,clean)=>item(n,0,[clean,"Grimy "+clean.toLowerCase()]);
 const G=(cat,list,sub)=>list.map(x=>Object.assign(x,{cat,sub}));
 const GROUPS=[
- ["prayer","Prayer",G("Prayer",[pot("Prayer potion",300),pot("Super restore",200),pot("Moonlight moth mix",0,{dose:2})])],
+ ["prayer","Prayer",G("Prayer",[pot("Prayer potion",300),pot("Super restore",200),pot("Moonlight moth mix",100,{dose:2}),item("Moonlight moth",200)])],
  ["boosts","Boosts",G("Boosts",[pot("Saradomin brew",150),pot("Ranging potion",100),pot("Super combat potion",100),pot("Super attack",0),pot("Super strength",0),pot("Super defence",0)])],
  ["food","Food",G("Food",[item("Cooked karambwan",3000),item("Shark",1000),item("Anglerfish",500),item("Manta ray"),item("Lobster"),item("Raw shark"),item("Raw anglerfish")])],
  ["utility","Utility",G("Utility",[pot("Stamina potion",100),pot("Anti-venom",0,{m:["Anti-venom","Anti-venom+"]}),pot("Antipoison",0),pot("Antifire potion",0),pot("Superantipoison",0)])],
